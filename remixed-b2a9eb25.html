@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>House of Garden · Sector 82, Mohali</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --d1:#020604;--d2:#060e09;--d3:#0a1a10;--d4:#112615;--d5:#1a3822;
+  --g1:#243d28;--g2:#2d5035;--g3:#3a6644;
+  --gold:#c9a84c;--gold2:#e8c97a;--cream:#f5f0e5;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--d1);color:#fff;overflow-x:hidden;cursor:none}
+
+/* ─── CURSOR ─── */
+#cr,#crr{position:fixed;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+#cr{width:10px;height:10px;background:var(--gold);transition:width .25s,height .25s,opacity .25s}
+#crr{width:36px;height:36px;border:1px solid rgba(201,168,76,.35);transition:width .3s,height .3s,left .14s,top .14s}
+
+/* ─── FALLING LEAVES (page-wide) ─── */
+@keyframes pgLeaf{
+  0%  {transform:translateY(-80px) translateX(0) rotate(0deg);opacity:0}
+  6%  {opacity:var(--op)}
+  92% {opacity:calc(var(--op)*.7)}
+  100%{transform:translateY(112vh) translateX(var(--dx)) rotate(var(--spin));opacity:0}
+}
+.lf{position:fixed;top:0;pointer-events:none;z-index:9990;animation:pgLeaf var(--dur) var(--del) linear infinite}
+
+/* ─── FIXED CORNER BRANCHES ─── */
+.cbranch{position:fixed;pointer-events:none;z-index:9980;opacity:.22}
+.cbranch.tl{top:0;left:0;width:340px}
+.cbranch.br{bottom:0;right:0;width:280px;transform:rotate(180deg) scaleX(-1)}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:22px 60px;display:flex;align-items:center;justify-content:space-between;transition:all .4s var(--ease)}
+nav.solid{padding:13px 60px;background:rgba(4,10,6,.96);backdrop-filter:blur(18px);border-bottom:1px solid rgba(201,168,76,.1)}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.45rem;color:var(--gold);text-decoration:none;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.logo-leaf{width:18px;height:18px;fill:var(--gold);opacity:.7}
+.logo em{color:rgba(255,255,255,.55);font-style:italic;font-weight:300}
+.nav-ul{display:flex;gap:34px;list-style:none}
+.nav-ul a{color:rgba(255,255,255,.6);text-decoration:none;font-size:.79rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;transition:color .25s}
+.nav-ul a:hover{color:var(--gold)}
+.nav-res{border:1px solid rgba(201,168,76,.5);color:var(--gold);padding:8px 24px;border-radius:50px;text-decoration:none;font-size:.77rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;transition:all .3s}
+.nav-res:hover{background:var(--gold);color:var(--d1)}
+.hambtn{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:none;padding:8px}
+.hambtn span{display:block;width:20px;height:1.5px;background:var(--gold);transition:all .3s}
+
+/* ─── HERO ─── */
+.hero{position:relative;height:100vh;min-height:680px;overflow:hidden;display:flex;align-items:center}
+#hc{position:absolute;inset:0;width:100%;height:100%}
+.ho{position:absolute;inset:0;background:linear-gradient(105deg,rgba(2,6,4,.94) 30%,rgba(2,6,4,.3) 80%),linear-gradient(to top,rgba(2,6,4,.98) 0%,rgba(2,6,4,.4) 35%,transparent 60%)}
+.hcont{position:relative;z-index:2;padding:0 64px;max-width:820px}
+.hbadge{display:inline-flex;align-items:center;gap:10px;margin-bottom:26px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.22);padding:7px 16px;border-radius:50px}
+.hbadge-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.4)}}
+.hbadge-txt{font-size:.7rem;letter-spacing:.17em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.htitle{font-family:'Cormorant Garamond',serif;font-size:clamp(3.4rem,7.5vw,6.4rem);font-weight:300;line-height:1.0;margin-bottom:22px}
+.htitle strong{display:block;font-weight:600}
+.htitle em{display:block;font-style:italic;color:var(--gold);font-weight:300}
+.hsub{font-size:.98rem;color:rgba(255,255,255,.52);line-height:1.88;max-width:440px;margin-bottom:42px;font-weight:300}
+.hbtns{display:flex;gap:14px;flex-wrap:wrap}
+.btng{background:var(--gold);color:var(--d1);padding:14px 34px;border-radius:50px;font-weight:700;font-size:.82rem;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;border:none;cursor:none;transition:all .3s;display:inline-flex;align-items:center;gap:9px}
+.btng:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 14px 40px rgba(201,168,76,.3)}
+.btno{background:transparent;color:rgba(255,255,255,.75);padding:13px 34px;border-radius:50px;font-size:.82rem;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;border:1px solid rgba(255,255,255,.18);cursor:none;transition:all .3s;display:inline-flex;align-items:center;gap:9px}
+.btno:hover{border-color:var(--gold);color:var(--gold)}
+.scroll-ind{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-lbl{font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.3)}
+.scroll-bar{width:1px;height:46px;background:linear-gradient(to bottom,var(--gold),transparent);animation:sb 2s ease-in-out infinite}
+@keyframes sb{0%,100%{opacity:.3;transform:scaleY(.8)}50%{opacity:1;transform:scaleY(1)}}
+
+/* ─── STATS ─── */
+.stats{display:flex;justify-content:center;background:var(--d2);border-bottom:1px solid rgba(201,168,76,.12)}
+.stat{flex:1;padding:22px 32px;text-align:center;border-right:1px solid rgba(255,255,255,.05)}
+.stat:last-child{border-right:none}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;color:var(--gold);line-height:1}
+.stat-l{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.33);margin-top:3px}
+
+/* ─── SECTION BASICS ─── */
+section{padding:110px 64px;position:relative;overflow:hidden}
+.tag{display:inline-flex;align-items:center;gap:12px;margin-bottom:14px}
+.tag-d{width:26px;height:1px;background:var(--gold)}
+.tag-t{font-size:.69rem;letter-spacing:.17em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h2.disp{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,4vw,3.5rem);font-weight:300;line-height:1.15;color:#fff}
+h2.disp strong{font-weight:600}
+h2.disp em{font-style:italic;color:var(--gold)}
+.bdtxt{color:rgba(255,255,255,.48);font-size:.94rem;line-height:1.9;font-weight:300;max-width:500px}
+
+/* ─── ABOUT ─── */
+.about{background:var(--d3);position:relative}
+.about-bg-svg{position:absolute;right:0;top:0;bottom:0;width:45%;opacity:.04;pointer-events:none}
+.about-g{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center;position:relative;z-index:1}
+.atxt{display:flex;flex-direction:column;gap:20px}
+.atxt p{color:rgba(255,255,255,.5);font-size:.95rem;line-height:1.9;font-weight:300}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pill{background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.2);color:var(--gold2);font-size:.74rem;padding:7px 14px;border-radius:50px;font-weight:500}
+.avis{position:relative;display:flex;align-items:center;justify-content:center}
+.avis-art{width:100%;max-width:480px;filter:drop-shadow(0 30px 60px rgba(0,0,0,.5))}
+.avis-badge{position:absolute;bottom:20px;left:-10px;background:var(--gold);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.avis-badge .bn{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--d1);line-height:1}
+.avis-badge .bl{font-size:.68rem;font-weight:700;color:rgba(11,31,18,.7);text-transform:uppercase;letter-spacing:.05em;line-height:1.4}
+
+/* ─── FOREST DIVIDER ─── */
+.fdiv{padding:0;line-height:0;overflow:hidden;background:var(--d1)}
+.fdiv svg{display:block;width:100%}
+
+/* ─── CUISINE ─── */
+.cuisine{background:var(--d2)}
+.cuisine-wrap{max-width:1280px;margin:0 auto}
+.chd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:52px;gap:24px;flex-wrap:wrap}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.cc{background:var(--d3);padding:34px 22px 30px;position:relative;overflow:hidden;cursor:none;transition:all .35s var(--ease)}
+.cc-glow{position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,rgba(74,138,96,.12),transparent 60%);opacity:0;transition:opacity .4s}
+.cc:hover{background:var(--g1);transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.cc:hover .cc-glow{opacity:1}
+.cc:nth-child(1){border-radius:18px 0 0 0}.cc:nth-child(4){border-radius:0 18px 0 0}
+.cc:nth-child(5){border-radius:0 0 0 18px}.cc:nth-child(8){border-radius:0 0 18px 0}
+/* small leaf watermark on hover */
+.cc-wm{position:absolute;bottom:8px;right:10px;width:50px;opacity:0;transition:opacity .4s;fill:var(--gold)}
+.cc:hover .cc-wm{opacity:.12}
+.ccn{font-family:'Cormorant Garamond',serif;font-size:2.7rem;font-weight:300;color:rgba(201,168,76,.12);line-height:1;margin-bottom:10px;transition:color .3s}
+.cc:hover .ccn{color:rgba(201,168,76,.35)}
+.cc-ico{width:38px;height:38px;background:rgba(201,168,76,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.cc-ico svg{width:18px;height:18px;fill:var(--gold)}
+.cc h3{font-family:'Cormorant Garamond',serif;font-size:1.22rem;font-weight:600;color:#fff;margin-bottom:8px}
+.cc p{font-size:.81rem;color:rgba(255,255,255,.38);line-height:1.65;font-weight:300}
+
+/* ─── EXPERIENCE ─── */
+.exp-s{background:var(--d1);position:relative;overflow:hidden}
+.exp-ambient{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.exp-glow{position:absolute;border-radius:50%;animation:glowPulse 8s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.15);opacity:1}}
+.exp-inner{max-width:1280px;margin:0 auto;position:relative;z-index:1}
+.exp-g{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:60px}
+.exc{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:42px 34px;transition:all .35s var(--ease);cursor:none;position:relative;overflow:hidden}
+.exc::after{content:'';position:absolute;bottom:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(201,168,76,.06),transparent);border-radius:50%}
+.exc:hover{background:rgba(74,138,96,.08);border-color:rgba(201,168,76,.18);transform:translateY(-4px)}
+.exc-n{font-family:'Cormorant Garamond',serif;font-size:3.6rem;font-weight:300;color:rgba(201,168,76,.1);line-height:1;margin-bottom:12px;transition:color .3s}
+.exc:hover .exc-n{color:rgba(201,168,76,.28)}
+.exc h3{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;color:#fff;margin-bottom:10px}
+.exc p{font-size:.86rem;color:rgba(255,255,255,.42);line-height:1.8;font-weight:300}
+
+/* ─── REVIEWS ─── */
+.rev-s{background:var(--d3);position:relative;overflow:hidden}
+.rev-leaf-bg{position:absolute;left:-80px;top:50%;transform:translateY(-50%);opacity:.03;pointer-events:none}
+.rev-inner{max-width:1280px;margin:0 auto;position:relative;z-index:1}
+.rev-hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:52px;flex-wrap:wrap;gap:24px}
+.rblk{display:flex;align-items:center;gap:16px;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.18);border-radius:14px;padding:18px 22px}
+.rblk-n{font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:600;color:var(--gold);line-height:1}
+.rblk-stars{display:flex;gap:3px;margin-bottom:4px}
+.rs{width:13px;height:13px;fill:var(--gold)}
+.rs.h{fill-opacity:.3}
+.rblk-ct{font-size:.74rem;color:rgba(255,255,255,.35)}
+.rev-g{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.rvc{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:28px;transition:all .3s;cursor:none;position:relative;overflow:hidden}
+.rvc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,rgba(201,168,76,0),rgba(201,168,76,.3),rgba(201,168,76,0));opacity:0;transition:opacity .3s}
+.rvc:hover{background:rgba(255,255,255,.055);border-color:rgba(201,168,76,.15);transform:translateY(-4px)}
+.rvc:hover::before{opacity:1}
+.rvq{font-family:'Cormorant Garamond',serif;font-size:3rem;color:rgba(201,168,76,.14);line-height:.5;display:block;margin-bottom:6px}
+.rvtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.rvauth{display:flex;align-items:center;gap:10px}
+.rvav{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--g2),var(--g3));display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--gold);font-size:.95rem}
+.rvnm{font-weight:600;font-size:.9rem;color:#fff}
+.rvdt{font-size:.72rem;color:rgba(255,255,255,.3)}
+.rvss{display:flex;gap:2px}
+.rvs{width:11px;height:11px;fill:var(--gold)}.rvs.off{fill:rgba(255,255,255,.15)}
+.rvtxt{font-size:.86rem;color:rgba(255,255,255,.5);line-height:1.8;font-weight:300;font-style:italic}
+.rvvia{margin-top:14px;font-size:.69rem;color:rgba(255,255,255,.2);letter-spacing:.05em}
+
+/* ─── VISIT ─── */
+.visit{background:var(--d2)}
+.visit-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 1.1fr;gap:80px;align-items:start}
+.info-lst{margin-top:38px;display:flex;flex-direction:column}
+.iit{display:flex;gap:16px;align-items:flex-start;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+.iit:last-child{border-bottom:none}
+.iico{width:42px;height:42px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.16);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.iico svg{width:17px;height:17px;fill:var(--gold)}
+.ilb{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:3px}
+.iv{font-size:.92rem;color:rgba(255,255,255,.62);line-height:1.6;font-weight:300}
+.iv a{color:rgba(255,255,255,.62);text-decoration:none;transition:color .2s}
+.iv a:hover{color:var(--gold)}
+.mapbox{background:linear-gradient(135deg,var(--d3),var(--g1));border-radius:18px;aspect-ratio:16/8;display:flex;align-items:center;justify-content:center;margin-top:28px;border:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden}
+.mapbox-leaves{position:absolute;inset:0;pointer-events:none;opacity:.08}
+.mapcon{text-align:center;position:relative;z-index:1}
+.mappin-i{width:46px;height:46px;background:var(--gold);border-radius:50% 50% 50% 0;transform:rotate(-45deg);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 26px rgba(201,168,76,.35)}
+.mappin-i svg{width:20px;height:20px;fill:var(--d1);transform:rotate(45deg)}
+.mapcon p{color:rgba(255,255,255,.5);font-size:.84rem;margin-bottom:14px;font-weight:300}
+.mapbtn{background:var(--gold);color:var(--d1);padding:10px 22px;border-radius:50px;font-weight:700;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transition:all .3s;display:inline-block}
+.mapbtn:hover{background:var(--gold2)}
+.hrs-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:18px;overflow:hidden}
+.hrshd{padding:20px 24px;background:rgba(201,168,76,.07);border-bottom:1px solid rgba(201,168,76,.1);display:flex;align-items:center;gap:10px}
+.hrshd span{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.hrshd svg{width:13px;height:13px;fill:var(--gold)}
+.hrsbd{padding:4px 0}
+.hrsr{display:flex;justify-content:space-between;align-items:center;padding:12px 24px}
+.hrsr:not(:last-child){border-bottom:1px solid rgba(255,255,255,.04)}
+.hrsd{font-size:.84rem;color:rgba(255,255,255,.42)}
+.hrst{font-size:.84rem;color:#fff;font-weight:500;display:flex;align-items:center;gap:7px}
+.odot{width:6px;height:6px;background:#4ade80;border-radius:50%;box-shadow:0 0 7px #4ade80}
+.notebox{background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.16);border-radius:14px;padding:22px;margin-top:18px}
+.notebox p{font-family:'Cormorant Garamond',serif;font-size:1.18rem;color:#fff;font-style:italic;line-height:1.6;margin-bottom:16px;font-weight:300}
+
+/* ─── CTA ─── */
+.cta{background:var(--d3);text-align:center;position:relative;overflow:hidden}
+.cta-forest{position:absolute;bottom:0;left:0;right:0;pointer-events:none;opacity:.35}
+.cta-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(45,80,53,.22),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;animation:glowPulse 7s ease-in-out infinite}
+.cta-inner{position:relative;z-index:1;max-width:660px;margin:0 auto}
+.cta-inner h2{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,4.5vw,3.5rem);font-weight:300;color:#fff;line-height:1.15;margin-bottom:14px}
+.cta-inner h2 em{font-style:italic;color:var(--gold)}
+.cta-inner p{color:rgba(255,255,255,.45);font-size:.95rem;margin-bottom:44px;font-weight:300;line-height:1.85}
+.cbtns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.clnks{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.clnk{color:rgba(255,255,255,.28);text-decoration:none;font-size:.8rem;transition:color .2s}
+.clnk:hover{color:var(--gold)}
+
+/* ─── FOOTER ─── */
+footer{background:var(--d1);border-top:1px solid rgba(255,255,255,.05);padding:34px 60px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+.flogo{font-family:'Cormorant Garamond',serif;font-size:1.18rem;color:var(--gold);display:flex;align-items:center;gap:8px}
+.flogo svg{width:14px;height:14px;fill:var(--gold);opacity:.6}
+.flogo em{color:rgba(255,255,255,.38);font-style:italic;font-weight:300}
+.flinks{display:flex;gap:22px;flex-wrap:wrap}
+.flinks a{color:rgba(255,255,255,.26);text-decoration:none;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;transition:color .2s}
+.flinks a:hover{color:var(--gold)}
+footer small{color:rgba(255,255,255,.16);font-size:.72rem}
+
+/* ─── MOBILE ─── */
+.mobmenu{display:none;position:fixed;inset:0;z-index:490;background:rgba(4,10,6,.97);flex-direction:column;align-items:center;justify-content:center;gap:30px}
+.mobmenu.open{display:flex}
+.mobclose{position:absolute;top:24px;right:24px;background:none;border:none;color:var(--gold);font-size:1.8rem;cursor:none}
+.mobmenu a{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:#fff;text-decoration:none;transition:color .2s}
+.mobmenu a:hover{color:var(--gold)}
+
+/* ─── REVEAL ─── */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .65s ease,transform .65s ease}
+.rv.go{opacity:1;transform:translateY(0)}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
+
+/* ─── MOBILE LAYOUT ─── */
+@media(max-width:1024px){
+  nav,nav.solid{padding-left:28px;padding-right:28px}
+  .nav-ul,.nav-res{display:none}
+  .hambtn{display:flex}
+  section{padding:80px 28px}
+  .hcont{padding:0 28px}
+  .about-g,.visit-inner{grid-template-columns:1fr;gap:48px}
+  .cgrid{grid-template-columns:repeat(2,1fr)}
+  .exp-g,.rev-g{grid-template-columns:1fr}
+  footer{flex-direction:column;text-align:center;padding:28px}
+  .flinks{justify-content:center}
+  .cbranch.br{display:none}
+}
+@media(max-width:600px){
+  .cgrid{grid-template-columns:1fr}
+  .stats{flex-direction:column}
+  .stat{border-right:none;border-bottom:1px solid rgba(255,255,255,.05)}
+  .cbranch.tl{width:220px}
+}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}*{transition-duration:.01ms!important}canvas{display:none}}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cr"></div><div id="crr"></div>
+
+<!-- FIXED CORNER BRANCHES -->
+<div class="cbranch tl" aria-hidden="true">
+<svg viewBox="0 0 360 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Main branch -->
+  <path d="M-10 -10 C30 50 80 70 110 120 C140 170 120 220 80 250" stroke="#4a8a60" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M50 65 C65 40 95 32 110 45" stroke="#4a8a60" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M80 105 C100 85 135 82 145 100" stroke="#3a6644" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M95 155 C80 130 55 120 40 130" stroke="#3a6644" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- Leaves -->
+  <ellipse cx="118" cy="41" rx="14" ry="9" transform="rotate(-35 118 41)" fill="#4a8a60"/>
+  <ellipse cx="108" cy="34" rx="10" ry="6" transform="rotate(-50 108 34)" fill="#3a6644"/>
+  <ellipse cx="152" cy="96" rx="16" ry="9" transform="rotate(-20 152 96)" fill="#4a8a60"/>
+  <ellipse cx="144" cy="89" rx="11" ry="6" transform="rotate(-35 144 89)" fill="#3a6644"/>
+  <ellipse cx="38" cy="126" rx="13" ry="8" transform="rotate(25 38 126)" fill="#3a6644"/>
+  <ellipse cx="28" cy="120" rx="9" ry="5" transform="rotate(40 28 120)" fill="#2d5035"/>
+  <!-- Small branch -->
+  <path d="M20 180 C40 160 75 158 90 172" stroke="#3a6644" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="93" cy="168" rx="12" ry="7" transform="rotate(-15 93 168)" fill="#3a6644"/>
+</svg>
+</div>
+
+<div class="cbranch br" aria-hidden="true">
+<svg viewBox="0 0 300 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M310 270 C260 220 210 200 175 155 C140 110 155 65 185 40" stroke="#4a8a60" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M240 210 C265 195 285 175 278 158" stroke="#3a6644" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M195 160 C175 140 160 115 172 100" stroke="#3a6644" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="275" cy="154" rx="13" ry="8" transform="rotate(20 275 154)" fill="#4a8a60"/>
+  <ellipse cx="168" cy="97" rx="14" ry="8" transform="rotate(-30 168 97)" fill="#4a8a60"/>
+  <ellipse cx="178" cy="91" rx="10" ry="6" transform="rotate(-45 178 91)" fill="#3a6644"/>
+</svg>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">
+    <svg class="logo-leaf" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 4-8 4-.44-.44-2.56-2-6-2C3.25 5 0 9 0 14c0 2.76 1.24 5.26 3.2 7 .56-3.45 3.62-6 6.8-6a8 8 0 018 8h2c0-4.28-2.67-7.93-6-9.66z"/></svg>
+    House <em>of Garden</em>
+  </a>
+  <ul class="nav-ul">
+    <li><a href="#about">About</a></li>
+    <li><a href="#cuisine">Cuisine</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+  <a href="tel:+919888211181" class="nav-res">Reserve a Table</a>
+  <button class="hambtn" id="ham" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobmenu" id="mob">
+  <button class="mobclose" id="mclose">✕</button>
+  <a href="#about" class="ml">About</a>
+  <a href="#cuisine" class="ml">Cuisine</a>
+  <a href="#experience" class="ml">Experience</a>
+  <a href="#reviews" class="ml">Reviews</a>
+  <a href="#visit" class="ml">Visit Us</a>
+  <a href="tel:+919888211181" style="color:var(--gold)">Reserve a Table</a>
+</div>
+
+<!-- ══════ HERO ══════ -->
+<section class="hero">
+  <canvas id="hc" aria-hidden="true"></canvas>
+  <div class="ho"></div>
+  <div class="hcont">
+    <div class="hbadge">
+      <span class="hbadge-dot"></span>
+      <span class="hbadge-txt">Open Daily · Sector 82, Mohali</span>
+    </div>
+    <h1 class="htitle">
+      Where the <em>Garden</em>
+      <strong>Breathes Within</strong>
+    </h1>
+    <p class="hsub">Step inside a living forest. An immersive indoor garden dining experience where lush nature meets extraordinary cuisine.</p>
+    <div class="hbtns">
+      <a href="tel:+919888211181" class="btng">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.39 21 3 13.61 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02l-2.2 2.2z"/></svg>
+        Book Your Table
+      </a>
+      <a href="#about" class="btno">
+        Discover the Garden
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="scroll-ind"><span class="scroll-lbl">Scroll</span><div class="scroll-bar"></div></div>
+</section>
+
+<!-- STATS -->
+<div class="stats" role="region" aria-label="Key facts">
+  <div class="stat"><div class="stat-n" data-count="4.6" data-dec="1">0</div><div class="stat-l">Google Rating</div></div>
+  <div class="stat"><div class="stat-n" data-count="2600" data-suf="+">0</div><div class="stat-l">Happy Guests</div></div>
+  <div class="stat"><div class="stat-n" data-count="8">0</div><div class="stat-l">Cuisines</div></div>
+  <div class="stat"><div class="stat-n" data-count="1300" data-pre="₹">0</div><div class="stat-l">Avg. for Two</div></div>
+</div>
+
+<!-- ══════ FOREST DIVIDER ══════ -->
+<div class="fdiv" aria-hidden="true" style="background:var(--d2)">
+<svg viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0 90 L0 55 C30 55 35 20 50 35 C65 50 72 18 90 28 C108 38 115 12 135 22 C155 32 158 8 175 15 C192 22 200 5 218 12 C236 19 240 0 258 8 C276 16 278 35 295 28 C312 21 318 5 336 12 C354 19 356 42 372 35 C388 28 392 8 410 15 C428 22 432 38 448 30 C464 22 470 2 488 10 C506 18 508 40 525 32 C542 24 548 5 566 12 C584 19 586 45 602 38 C618 31 624 10 642 18 C660 26 662 48 678 40 C694 32 700 8 718 15 C736 22 738 50 754 42 C770 34 776 12 794 20 C812 28 814 52 830 44 C846 36 852 14 870 22 C888 30 890 55 906 48 C922 41 928 18 946 26 C964 34 966 58 982 50 C998 42 1004 20 1022 28 C1040 36 1042 60 1058 52 C1074 44 1080 22 1098 30 C1116 38 1118 62 1134 55 C1150 48 1156 25 1174 32 C1192 39 1194 65 1210 58 C1226 51 1232 28 1250 35 C1268 42 1270 68 1286 60 C1302 52 1308 30 1326 38 C1344 46 1346 70 1360 65 C1374 60 1382 40 1400 48 C1418 56 1422 72 1440 68 L1440 90 Z" fill="#060e09"/>
+  <path d="M0 90 L0 65 C40 65 45 38 62 48 C79 58 84 30 102 40 C120 50 124 25 142 35 C160 45 162 22 180 30 C198 38 202 60 218 52 C234 44 238 20 256 28 C274 36 276 58 292 50 C308 42 312 18 330 26 C348 34 350 55 368 46 C386 37 390 15 408 22 C426 29 428 50 444 42 C460 34 464 12 482 20 C500 28 504 50 520 42 C536 34 540 14 558 22 C576 30 578 55 594 47 C610 39 616 18 634 26 C652 34 654 58 670 50 C686 42 692 20 710 28 C728 36 730 60 746 52 C762 44 768 22 786 30 C804 38 806 62 822 54 C838 46 844 24 862 32 C880 40 882 65 898 58 C914 51 920 28 938 36 C956 44 958 68 974 60 C990 52 996 30 1014 38 C1032 46 1034 72 1050 64 C1066 56 1072 34 1090 42 C1108 50 1110 75 1126 68 C1142 61 1148 38 1166 46 C1184 54 1186 78 1202 70 C1218 62 1224 40 1242 48 C1260 56 1262 80 1278 72 C1294 64 1300 44 1318 52 C1336 60 1338 82 1354 76 C1370 70 1378 52 1396 60 C1414 68 1420 82 1440 80 L1440 90 Z" fill="#060e09" opacity=".7"/>
+</svg>
+</div>
+
+<!-- ══════ ABOUT ══════ -->
+<section class="about" id="about">
+  <!-- Background botanical SVG -->
+  <svg class="about-bg-svg" viewBox="0 0 600 800" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M300 50 C400 50 500 150 500 300 C500 450 400 600 300 750" stroke="white" stroke-width="2"/>
+    <path d="M300 750 C200 600 100 450 100 300 C100 150 200 50 300 50" stroke="white" stroke-width="2"/>
+    <ellipse cx="380" cy="200" rx="80" ry="50" transform="rotate(-30 380 200)" fill="white"/>
+    <ellipse cx="440" cy="320" rx="100" ry="60" transform="rotate(-15 440 320)" fill="white"/>
+    <ellipse cx="200" cy="250" rx="70" ry="45" transform="rotate(25 200 250)" fill="white"/>
+    <ellipse cx="160" cy="400" rx="90" ry="55" transform="rotate(15 160 400)" fill="white"/>
+    <ellipse cx="420" cy="480" rx="85" ry="50" transform="rotate(-20 420 480)" fill="white"/>
+    <ellipse cx="300" cy="600" rx="110" ry="65" transform="rotate(5 300 600)" fill="white"/>
+  </svg>
+
+  <div class="about-g">
+    <div class="rv">
+      <div class="tag"><span class="tag-d"></span><span class="tag-t">Our Story</span></div>
+      <h2 class="disp" style="margin-bottom:24px">Where the Indoors <em>Bloom</em> with <strong>Life</strong></h2>
+      <div class="atxt">
+        <p>Nestled at SCO 26 in Gmada Aerocity, House of Garden is Mohali's most distinctive fine-dining destination. Our signature indoor garden ambiance transforms every dinner into a living, breathing experience — lush, serene, and utterly unforgettable.</p>
+        <p>Our chefs draw from a world of culinary traditions — North Indian, Mughlai, Chinese, Continental, Oriental — bringing bold authenticity to every plate, paired with an extensive bar and the kind of warmth that keeps guests returning.</p>
+        <div class="pills">
+          <span class="pill">✦ Indoor Garden Decor</span>
+          <span class="pill">✦ Fine Dining</span>
+          <span class="pill">✦ Full Bar</span>
+          <span class="pill">✦ Group Events</span>
+          <span class="pill">✦ Pure Veg Options</span>
+          <span class="pill">✦ Takeaway</span>
+        </div>
+      </div>
+    </div>
+    <div class="avis rv d2">
+      <!-- Animated botanical illustration -->
+      <svg class="avis-art" viewBox="0 0 480 560" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Garden botanical illustration">
+        <!-- Background circle -->
+        <circle cx="240" cy="280" r="220" fill="rgba(26,56,34,.4)" stroke="rgba(201,168,76,.15)" stroke-width="1"/>
+        <circle cx="240" cy="280" r="180" fill="rgba(18,38,22,.3)" stroke="rgba(201,168,76,.08)" stroke-width="1"/>
+        <!-- Large tropical leaf left -->
+        <path d="M100 420 C80 350 90 260 160 200 C200 168 240 160 260 180 C220 200 185 240 175 290 C165 340 170 390 190 430 C160 440 130 438 100 420Z" fill="rgba(45,80,53,.7)" stroke="rgba(74,138,96,.4)" stroke-width="1"/>
+        <path d="M160 200 C185 240 175 290 165 340" stroke="rgba(74,138,96,.4)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <!-- Large tropical leaf right -->
+        <path d="M380 410 C400 340 390 250 320 195 C280 162 240 158 220 178 C260 198 295 238 305 288 C315 338 310 385 290 425 C320 435 352 432 380 410Z" fill="rgba(58,102,68,.6)" stroke="rgba(74,138,96,.35)" stroke-width="1"/>
+        <!-- Center stem -->
+        <path d="M240 490 C238 430 235 360 240 280 C245 200 250 140 248 80" stroke="rgba(74,138,96,.5)" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Leaves on stem -->
+        <ellipse cx="215" cy="160" rx="45" ry="22" transform="rotate(-40 215 160)" fill="rgba(45,80,53,.6)" stroke="rgba(74,138,96,.3)" stroke-width="1"/>
+        <ellipse cx="265" cy="130" rx="40" ry="20" transform="rotate(35 265 130)" fill="rgba(58,102,68,.6)" stroke="rgba(74,138,96,.3)" stroke-width="1"/>
+        <ellipse cx="200" cy="220" rx="50" ry="24" transform="rotate(-35 200 220)" fill="rgba(45,80,53,.5)" stroke="rgba(74,138,96,.25)" stroke-width="1"/>
+        <ellipse cx="278" cy="195" rx="46" ry="22" transform="rotate(30 278 195)" fill="rgba(38,72,46,.55)" stroke="rgba(74,138,96,.25)" stroke-width="1"/>
+        <!-- Monstera-like leaf top -->
+        <path d="M240 80 C210 65 188 72 180 90 C172 108 180 130 200 138 C220 146 240 140 252 128 C264 116 268 96 240 80Z" fill="rgba(58,102,68,.55)" stroke="rgba(74,138,96,.4)" stroke-width="1"/>
+        <path d="M240 80 C225 96 215 112 218 130" stroke="rgba(74,138,96,.35)" stroke-width="1" stroke-dasharray="3 3"/>
+        <!-- Gold flower accent -->
+        <circle cx="240" cy="78" r="8" fill="rgba(201,168,76,.5)"/>
+        <circle cx="240" cy="78" r="4" fill="rgba(201,168,76,.8)"/>
+        <circle cx="240" cy="64" r="5" fill="rgba(201,168,76,.4)"/>
+        <circle cx="252" cy="68" r="5" fill="rgba(201,168,76,.4)"/>
+        <circle cx="228" cy="68" r="5" fill="rgba(201,168,76,.4)"/>
+        <!-- Ground roots suggestion -->
+        <path d="M220 490 C200 510 185 530 170 545" stroke="rgba(45,80,53,.3)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M260 490 C280 510 295 530 310 545" stroke="rgba(45,80,53,.3)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M240 490 C240 515 238 535 235 555" stroke="rgba(45,80,53,.3)" stroke-width="2" stroke-linecap="round"/>
+        <!-- Firefly dots -->
+        <circle cx="150" cy="340" r="2.5" fill="rgba(201,168,76,.6)"><animate attributeName="opacity" values="0.3;1;0.3" dur="3.2s" repeatCount="indefinite"/></circle>
+        <circle cx="340" cy="300" r="2" fill="rgba(140,220,160,.7)"><animate attributeName="opacity" values="0.2;0.9;0.2" dur="2.5s" repeatCount="indefinite"/></circle>
+        <circle cx="180" cy="240" r="1.8" fill="rgba(201,168,76,.5)"><animate attributeName="opacity" values="0.4;1;0.4" dur="4s" repeatCount="indefinite"/></circle>
+        <circle cx="310" cy="380" r="2.2" fill="rgba(140,220,160,.6)"><animate attributeName="opacity" values="0.1;0.8;0.1" dur="3.8s" repeatCount="indefinite"/></circle>
+      </svg>
+      <div class="avis-badge">
+        <div class="bn">4.6★</div>
+        <div class="bl">Rated by<br>2,600+ guests</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ FOREST DIVIDER 2 ══════ -->
+<div class="fdiv" aria-hidden="true" style="background:var(--d2);transform:scaleY(-1)">
+<svg viewBox="0 0 1440 70" preserveAspectRatio="none">
+  <path d="M0 70 L0 40 C50 40 55 12 72 22 C89 32 94 6 112 14 C130 22 133 0 151 8 C169 16 170 38 188 30 C206 22 210 0 228 8 C246 16 248 40 265 32 C282 24 286 4 304 12 C322 20 324 44 340 36 C356 28 360 8 378 16 C396 24 398 48 414 40 C430 32 434 12 452 20 C470 28 472 52 488 44 C504 36 508 15 526 23 C544 31 546 55 562 47 C578 39 582 18 600 26 C618 34 620 58 636 50 C652 42 656 20 674 28 C692 36 694 62 710 54 C726 46 730 25 748 33 C766 41 768 65 784 57 C800 49 804 28 822 36 C840 44 842 68 858 60 C874 52 878 32 896 40 C914 48 916 70 932 65 L1440 65 L1440 70 Z" fill="#0a1a10"/>
+</svg>
+</div>
+
+<!-- ══════ CUISINE ══════ -->
+<section class="cuisine" id="cuisine">
+  <div class="cuisine-wrap">
+    <div class="chd">
+      <div class="rv">
+        <div class="tag"><span class="tag-d"></span><span class="tag-t">What We Serve</span></div>
+        <h2 class="disp">Eight Worlds of <em>Flavour</em></h2>
+      </div>
+      <p class="bdtxt rv d1" style="max-width:320px;font-size:.88rem">From the tandoor to the wok — every cuisine prepared with mastery and love.</p>
+    </div>
+    <div class="cgrid rv">
+      <!-- Each card has a leaf watermark SVG -->
+      <div class="cc"><div class="cc-glow"></div><svg class="cc-wm" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 4-8 4-.44-.44-2.56-2-6-2C3.25 5 0 9 0 14c0 2.76 1.24 5.26 3.2 7 .56-3.45 3.62-6 6.8-6a8 8 0 018 8h2c0-4.28-2.67-7.93-6-9.66z"/></svg><div class="ccn">01</div><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05zM1 21.99V21h15.03v.99c0 .55-.45 1-1.01 1H2.01c-.56 0-1.01-.45-1.01-1zm15.03-7c0-3.48-1.49-4.37-2.72-5.39C12.05 8.6 11.07 8 8 8s-4.05.6-5.31 1.6C1.49 10.62 0 11.51 0 14.99v.01h16.03z"/></svg></div><h3>North Indian</h3><p>Rich curries, tandoori classics, and the bold warmth of Punjab</p></div>
+      <div class="cc"><div class="cc-glow"></div><svg class="cc-wm" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 4-8 4-.44-.44-2.56-2-6-2C3.25 5 0 9 0 14c0 2.76 1.24 5.26 3.2 7 .56-3.45 3.62-6 6.8-6a8 8 0 018 8h2c0-4.28-2.67-7.93-6-9.66z"/></svg><div class="ccn">02</div><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg></div><h3>Mughlai</h3><p>Regal biryanis, silky kormas, and slow-cooked kebabs</p></div>
+      <div class="cc"><div class="cc-glow"></div><svg class="cc-wm" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 4-8 4-.44-.44-2.56-2-6-2C3.25 5 0 9 0 14c0 2.76 1.24 5.26 3.2 7 .56-3.45 3.62-6 6.8-6a8 8 0 018 8h2c0-4.28-2.67-7.93-6-9.66z"/></svg><div class="ccn">03</div><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.58 2 11c0 2.63 1.6 4.98 4.1 6.5L5 21l4.18-2.09C10.08 19.28 11.02 19.5 12 19.5c5.5 0 10-3.58 10-8s-4.5-8.5-10-8.5z"/></svg></div><h3>Chinese</h3><p>Wok-fired noodles, delicate dim sum, and umami stir-fries</p></div>
+      <div class="cc"><div class="cc-glow"></div><svg class="cc-wm" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 4-8 4-.44-.44-2.56-2-6-2C3.25 5 0 9 0 14c0 2.76 1.24 5.26 3.2 7 .56-3.45 3.62-6 6.8-6a8 8 0 018 8h2c0-4.28-2.67-7.93-6-9.66z"/></svg><div class="ccn">04</div><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/></svg></div><h3>Continental</h3><p>European classics — pastas, grills, and salads done beautifully</p></div>
+      <div class="cc"><div class="cc-glow"></div><svg class="cc-wm" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 4-8 4-.44-.44-2.56-2-6-2C3.25 5 0 9 0 14c0 2.76 1.24 5.26 3.2 7 .56-3.45 3.62-6 6.8-6a8 8 0 018 8h2c0-4.28-2.67-7.93-6-9.66z"/></svg><div class="ccn">05</div><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg></div><h3>Oriental</h3><p>Pan-Asian magic — Thai, Japanese, and beyond, beautifully plated</p></div>
+      <div class="cc"><div class="cc-glow"></div><svg class="cc-wm" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 4-8 4-.44-.44-2.56-2-6-2C3.25 5 0 9 0 14c0 2.76 1.24 5.26 3.2 7 .56-3.45 3.62-6 6.8-6a8 8 0 018 8h2c0-4.28-2.67-7.93-6-9.66z"/></svg><div class="ccn">06</div><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2zm1 11H7v-2h4V7h2v6z"/></svg></div><h3>Biryani</h3><p>Fragrant, saffron-layered biryanis slow-cooked to perfection</p></div>
+      <div class="cc"><div class="cc-glow"></div><svg class="cc-wm" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 4-8 4-.44-.44-2.56-2-6-2C3.25 5 0 9 0 14c0 2.76 1.24 5.26 3.2 7 .56-3.45 3.62-6 6.8-6a8 8 0 018 8h2c0-4.28-2.67-7.93-6-9.66z"/></svg><div class="ccn">07</div><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></div><h3>Desserts</h3><p>Indian mithai, chocolate indulgences, and sweet seasonal creations</p></div>
+      <div class="cc"><div class="cc-glow"></div><svg class="cc-wm" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 4-8 4-.44-.44-2.56-2-6-2C3.25 5 0 9 0 14c0 2.76 1.24 5.26 3.2 7 .56-3.45 3.62-6 6.8-6a8 8 0 018 8h2c0-4.28-2.67-7.93-6-9.66z"/></svg><div class="ccn">08</div><div class="cc-ico"><svg viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg></div><h3>Bar & Beverages</h3><p>Craft cocktails, fine spirits, wines, and artful mocktails</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ EXPERIENCE ══════ -->
+<section class="exp-s" id="experience">
+  <div class="exp-ambient" aria-hidden="true">
+    <div class="exp-glow" style="width:500px;height:500px;background:radial-gradient(circle,rgba(45,80,53,.14),transparent 70%);top:20%;left:10%;animation-delay:0s"></div>
+    <div class="exp-glow" style="width:400px;height:400px;background:radial-gradient(circle,rgba(201,168,76,.06),transparent 70%);top:40%;right:15%;animation-delay:3s"></div>
+    <div class="exp-glow" style="width:300px;height:300px;background:radial-gradient(circle,rgba(74,138,96,.1),transparent 70%);bottom:20%;left:40%;animation-delay:5s"></div>
+    <!-- Animated firefly dots -->
+    <canvas id="ffCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+  </div>
+  <div class="exp-inner">
+    <div class="rv">
+      <div class="tag"><span class="tag-d"></span><span class="tag-t">The Experience</span></div>
+      <h2 class="disp">More Than a Meal —<br>A <em>Memory in the Garden</em></h2>
+    </div>
+    <div class="exp-g">
+      <div class="exc rv d1"><div class="exc-n">01</div><h3>Living Garden Sanctuary</h3><p>Be transported the moment you step inside. Our signature green-draped interiors immerse you in a living, breathing garden — a rare escape from the ordinary world.</p></div>
+      <div class="exc rv d2"><div class="exc-n">02</div><h3>World-Class Cuisine</h3><p>Eight distinct culinary traditions, each executed with the finest ingredients and a chef's personal touch. Every dish tells a story worth savouring slowly.</p></div>
+      <div class="exc rv d1"><div class="exc-n">03</div><h3>Full Bar & Craft Cocktails</h3><p>Premium spirits, wine selection, and cocktails crafted like art — designed to complement every course and every occasion at the table.</p></div>
+      <div class="exc rv d2"><div class="exc-n">04</div><h3>Private Celebrations</h3><p>From intimate anniversaries to grand gatherings — our team crafts bespoke moments that make every milestone feel extraordinary and personal.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ REVIEWS ══════ -->
+<section class="rev-s" id="reviews">
+  <!-- Giant background leaf -->
+  <svg class="rev-leaf-bg" width="500" height="600" viewBox="0 0 500 600" fill="none" aria-hidden="true">
+    <path d="M250 30 C380 30 480 150 480 300 C480 450 380 570 250 570 C120 570 20 450 20 300 C20 150 120 30 250 30Z" fill="white"/>
+    <path d="M250 30 L250 570" stroke="rgba(0,0,0,.1)" stroke-width="2"/>
+    <path d="M250 150 L350 220 M250 250 L360 290 M250 350 L340 400 M250 200 L150 260 M250 300 L145 330 M250 420 L160 460" stroke="rgba(0,0,0,.05)" stroke-width="1.5"/>
+  </svg>
+  <div class="rev-inner">
+    <div class="rev-hd">
+      <div class="rv">
+        <div class="tag"><span class="tag-d"></span><span class="tag-t">Guest Stories</span></div>
+        <h2 class="disp">Voices of Our <em>Garden</em></h2>
+      </div>
+      <div class="rblk rv d1" aria-label="4.6 out of 5 stars, 2600 plus reviews">
+        <div class="rblk-n">4.6</div>
+        <div><div class="rblk-stars"><svg class="rs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rs h" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></div><div class="rblk-ct">2,600+ reviews</div></div>
+      </div>
+    </div>
+    <div class="rev-g">
+      <div class="rvc rv"><span class="rvq">"</span><div class="rvtop"><div class="rvauth"><div class="rvav">R</div><div><div class="rvnm">Rahul Sharma</div><div class="rvdt">March 2025</div></div></div><div class="rvss"><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></div></div><p class="rvtxt">The indoor garden décor is absolutely stunning — like dining in another world. Dal makhani and paneer tikka were outstanding. A must-visit in Mohali.</p><p class="rvvia">via Justdial</p></div>
+      <div class="rvc rv d1"><span class="rvq">"</span><div class="rvtop"><div class="rvauth"><div class="rvav">P</div><div><div class="rvnm">Priya Mehta</div><div class="rvdt">January 2025</div></div></div><div class="rvss"><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></div></div><p class="rvtxt">Celebrated our anniversary here and the staff went above and beyond. The biryani is legendary and the cocktails were absolutely magical. The atmosphere at night is breathtaking.</p><p class="rvvia">via Zomato</p></div>
+      <div class="rvc rv d2"><span class="rvq">"</span><div class="rvtop"><div class="rvauth"><div class="rvav">A</div><div><div class="rvnm">Arjun Kapoor</div><div class="rvdt">February 2025</div></div></div><div class="rvss"><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rvs" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><svg class="rvs off" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></div></div><p class="rvtxt">Finest restaurant experience in Mohali. The Continental selection was superb, service was attentive without being intrusive, and the garden setting made everything feel special.</p><p class="rvvia">via MagicPin</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ VISIT ══════ -->
+<section class="visit" id="visit">
+  <div class="visit-inner">
+    <div>
+      <div class="rv">
+        <div class="tag"><span class="tag-d"></span><span class="tag-t">Find Us</span></div>
+        <h2 class="disp">Your Garden <em>Awaits</em></h2>
+      </div>
+      <ul class="info-lst rv d1">
+        <li class="iit"><div class="iico"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg></div><div><div class="ilb">Address</div><div class="iv">SCO 26, Near JLPL Industrial Area,<br>Sector 82, Gmada Aerocity, Mohali – 140306</div></div></li>
+        <li class="iit"><div class="iico"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.39 21 3 13.61 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02l-2.2 2.2z"/></svg></div><div><div class="ilb">Phone</div><div class="iv"><a href="tel:+919888211181">+91 98882 11181</a> &nbsp;·&nbsp; <a href="tel:+919888211182">+91 98882 11182</a></div></div></li>
+        <li class="iit"><div class="iico"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div><div><div class="ilb">Website</div><div class="iv"><a href="https://www.houseofgrden.in" target="_blank" rel="noopener">www.houseofgrden.in</a></div></div></li>
+        <li class="iit"><div class="iico"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm.01 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg></div><div><div class="ilb">Hours</div><div class="iv">Open Every Day &nbsp;·&nbsp; 11:00 AM – 12:00 Midnight</div></div></li>
+      </ul>
+      <div class="mapbox rv d2">
+        <svg class="mapbox-leaves" viewBox="0 0 600 300" fill="none" aria-hidden="true">
+          <ellipse cx="80" cy="150" rx="120" ry="70" transform="rotate(-20 80 150)" fill="white"/>
+          <ellipse cx="520" cy="80" rx="100" ry="60" transform="rotate(15 520 80)" fill="white"/>
+          <ellipse cx="480" cy="240" rx="90" ry="55" transform="rotate(-10 480 240)" fill="white"/>
+          <ellipse cx="150" cy="260" rx="80" ry="48" transform="rotate(25 150 260)" fill="white"/>
+        </svg>
+        <div class="mapcon">
+          <div class="mappin-i"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg></div>
+          <p>SCO 26, Sector 82, Gmada Aerocity, Mohali</p>
+          <a class="mapbtn" href="https://maps.google.com/?q=House+of+Garden+Sector+82+Mohali" target="_blank" rel="noopener">Open in Google Maps</a>
+        </div>
+      </div>
+    </div>
+    <div class="rv d1">
+      <div class="hrs-card">
+        <div class="hrshd"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm.01 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg><span>Opening Hours — All Week</span></div>
+        <div class="hrsbd">
+          <div class="hrsr"><span class="hrsd">Monday</span><span class="hrst"><span class="odot"></span>11:00 AM – 12:00 AM</span></div>
+          <div class="hrsr"><span class="hrsd">Tuesday</span><span class="hrst"><span class="odot"></span>11:00 AM – 12:00 AM</span></div>
+          <div class="hrsr"><span class="hrsd">Wednesday</span><span class="hrst"><span class="odot"></span>11:00 AM – 12:00 AM</span></div>
+          <div class="hrsr"><span class="hrsd">Thursday</span><span class="hrst"><span class="odot"></span>11:00 AM – 12:00 AM</span></div>
+          <div class="hrsr"><span class="hrsd">Friday</span><span class="hrst"><span class="odot"></span>11:00 AM – 12:00 AM</span></div>
+          <div class="hrsr"><span class="hrsd">Saturday</span><span class="hrst"><span class="odot"></span>11:00 AM – 12:00 AM</span></div>
+          <div class="hrsr"><span class="hrsd">Sunday</span><span class="hrst"><span class="odot"></span>11:00 AM – 12:00 AM</span></div>
+        </div>
+      </div>
+      <div class="notebox">
+        <p>"Walk-ins always welcome. Reservations recommended for weekends and special celebrations."</p>
+        <a href="tel:+919888211181" class="btng" style="font-size:.78rem">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.39 21 3 13.61 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02l-2.2 2.2z"/></svg>
+          Call to Reserve
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ CTA ══════ -->
+<section class="cta">
+  <div class="cta-glow"></div>
+  <!-- Bottom forest silhouette -->
+  <svg class="cta-forest" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 120 L0 80 C30 80 34 50 48 62 C62 74 66 44 82 54 C98 64 100 38 116 46 C132 54 136 28 152 36 C168 44 170 68 186 58 C202 48 206 24 222 32 C238 40 240 65 256 55 C272 45 276 20 292 28 C308 36 310 62 326 52 C342 42 346 18 362 26 C378 34 380 60 396 50 C412 40 416 16 432 24 C448 32 450 58 466 48 C482 38 486 14 502 22 C518 30 520 56 536 46 C552 36 556 12 572 20 C588 28 590 54 606 44 C622 34 626 10 642 18 C658 26 660 52 676 42 C692 32 696 8 712 16 C728 24 730 50 746 40 C762 30 766 6 782 14 C798 22 800 48 816 38 C832 28 836 4 852 12 C868 20 870 46 886 36 C902 26 906 2 922 10 C938 18 940 44 956 34 C972 24 976 0 992 8 C1008 16 1010 42 1026 32 C1042 22 1046 0 1062 8 C1078 16 1080 44 1096 36 C1112 28 1116 6 1132 14 C1148 22 1150 50 1166 42 C1182 34 1186 12 1202 20 C1218 28 1220 56 1236 48 C1252 40 1256 18 1272 26 C1288 34 1290 62 1306 54 C1322 46 1326 24 1342 32 C1358 40 1360 70 1376 62 C1392 54 1396 30 1412 38 C1428 46 1432 76 1440 72 L1440 120 Z" fill="#0a1a10"/>
+  </svg>
+  <div class="cta-inner rv">
+    <div class="tag" style="justify-content:center"><span class="tag-d"></span><span class="tag-t">Reserve Your Evening</span><span class="tag-d"></span></div>
+    <h2>Your Table in the <em>Garden</em> Awaits</h2>
+    <p>Whether it's a quiet dinner for two or a grand gathering — House of Garden is ready to exceed every expectation. Open every day, 11 AM to midnight.</p>
+    <div class="cbtns">
+      <a href="tel:+919888211181" class="btng"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1C10.39 21 3 13.61 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02l-2.2 2.2z"/></svg>+91 98882 11181</a>
+      <a href="tel:+919888211182" class="btno">+91 98882 11182</a>
+    </div>
+    <div class="clnks">
+      <a href="https://www.houseofgrden.in" target="_blank" class="clnk" rel="noopener">www.houseofgrden.in</a>
+      <span style="color:rgba(255,255,255,.15)">·</span>
+      <span class="clnk" style="cursor:default">SCO 26, Sector 82, Mohali</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="flogo">
+    <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 4-8 4-.44-.44-2.56-2-6-2C3.25 5 0 9 0 14c0 2.76 1.24 5.26 3.2 7 .56-3.45 3.62-6 6.8-6a8 8 0 018 8h2c0-4.28-2.67-7.93-6-9.66z"/></svg>
+    House <em>of Garden</em>
+  </div>
+  <div class="flinks">
+    <a href="#about">About</a><a href="#cuisine">Cuisine</a><a href="#experience">Experience</a><a href="#reviews">Reviews</a><a href="#visit">Visit</a>
+  </div>
+  <small>© 2026 House of Garden, Mohali. All rights reserved.</small>
+</footer>
+
+<script>
+// ════════════════════════════
+// CURSOR
+// ════════════════════════════
+const cr=document.getElementById('cr'),crr=document.getElementById('crr');
+let mx=0,my=0,rrx=0,rry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cr.style.left=mx+'px';cr.style.top=my+'px'},{passive:true});
+(function loopR(){rrx+=(mx-rrx)*.13;rry+=(my-rry)*.13;crr.style.left=rrx+'px';crr.style.top=rry+'px';requestAnimationFrame(loopR)})();
+document.querySelectorAll('a,button,.cc,.exc,.rvc').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cr.style.width='18px';cr.style.height='18px';crr.style.width='54px';crr.style.height='54px'});
+  el.addEventListener('mouseleave',()=>{cr.style.width='10px';cr.style.height='10px';crr.style.width='36px';crr.style.height='36px'});
+});
+
+// ════════════════════════════
+// PAGE-WIDE FALLING LEAVES
+// ════════════════════════════
+const LEAF_PATH = "M0,-12 C7,-8 8,0 0,12 C-8,0 -7,-8 0,-12Z";
+const LEAF_PATH2 = "M0,-10 C5,-6 8,2 4,10 C0,14 -4,8 -5,2 C-7,-4 -4,-8 0,-10Z";
+function spawnLeaves(){
+  const wrap = document.body;
+  for(let i=0;i<16;i++){
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','-15 -15 30 30');
+    svg.setAttribute('width', (12+Math.random()*14)+'');
+    svg.setAttribute('height',(12+Math.random()*14)+'');
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    const gold = Math.random()>.55;
+    const isAlt = Math.random()>.5;
+    path.setAttribute('d', isAlt?LEAF_PATH2:LEAF_PATH);
+    path.setAttribute('fill', gold?'#c9a84c':'#4a8a60');
+    if(!gold){
+      // Add slight vein
+      const vein=document.createElementNS('http://www.w3.org/2000/svg','line');
+      vein.setAttribute('x1','0');vein.setAttribute('y1','-10');
+      vein.setAttribute('x2','0');vein.setAttribute('y2','10');
+      vein.setAttribute('stroke','rgba(255,255,255,0.15)');vein.setAttribute('stroke-width','0.8');
+      svg.appendChild(vein);
+    }
+    svg.appendChild(path);
+    const dx = ((Math.random()-0.5)*280)+'px';
+    const spin = ((Math.random()-0.5)*1080)+'deg';
+    const dur = (11+Math.random()*14)+'s';
+    const del = (Math.random()*18)+'s';
+    const op = (0.4+Math.random()*0.5)+'';
+    svg.classList.add('lf');
+    svg.style.cssText=`left:${Math.random()*100}%;--dx:${dx};--spin:${spin};--dur:${dur};--del:${del};--op:${op}`;
+    wrap.appendChild(svg);
+  }
+}
+spawnLeaves();
+
+// ════════════════════════════
+// HERO FOREST CANVAS
+// ════════════════════════════
+const hc=document.getElementById('hc');
+const ctx=hc.getContext('2d');
+let W,H,T=0;
+const TREE_LAYERS=[
+  {gy:.50,mnh:.055,mxh:.085,mnw:16,mxw:28,cnt:30,rgb:[2,6,4],al:.87},
+  {gy:.56,mnh:.09,mxh:.13,mnw:26,mxw:42,cnt:20,rgb:[4,10,6],al:.90},
+  {gy:.63,mnh:.15,mxh:.21,mnw:42,mxw:68,cnt:13,rgb:[5,13,8],al:.92},
+  {gy:.74,mnh:.22,mxh:.33,mnw:65,mxw:105,cnt:8,rgb:[4,11,7],al:.94},
+  {gy:.90,mnh:.38,mxh:.52,mnw:100,mxw:155,cnt:5,rgb:[3,8,5],al:.97},
+];
+let treeData=[],fireflies=[],leaves=[];
+function r(a,b){return a+Math.random()*(b-a)}
+function initForest(){
+  treeData=TREE_LAYERS.map(l=>{
+    const trees=[];
+    for(let i=0;i<l.cnt;i++){
+      const hf=r(l.mnh,l.mxh),w=r(l.mnw,l.mxw);
+      const clumps=[];
+      const nc=3+Math.floor(w/16);
+      for(let c=0;c<nc;c++) clumps.push({cx:r(-w*.4,w*.4),cyf:r(.45,.75),rw:r(w*.2,w*.44),rh:0,rhf:r(.18,.35),sf:r(.2,.9)});
+      trees.push({xf:r(-.05,1.05),hf,w,clumps,ph:r(0,Math.PI*2),sw:r(1,3.5)});
+    }
+    return{...l,trees};
+  });
+  fireflies=[];
+  for(let i=0;i<58;i++) fireflies.push({
+    bx:Math.random()*W, by:H*.28+Math.random()*H*.52,
+    ph:Math.random()*Math.PI*2, ph2:Math.random()*Math.PI*2,
+    fr:r(.0003,.0008), fr2:r(.0004,.0009),
+    ax:r(18,65), ay:r(12,38),
+    rad:r(.5,1.7), glow:r(4,12),
+    gold:Math.random()>.28
+  });
+  leaves=[];
+  for(let i=0;i<22;i++) rstLeaf(i,true);
+}
+function rstLeaf(i,rndY=false){
+  leaves[i]={x:Math.random()*W,y:rndY?Math.random()*H*.85:-20,sz:r(5,10),rot:r(0,Math.PI*2),rs:r(.01,.04)*(Math.random()>.5?1:-1),vx:(Math.random()-.5)*.9,vy:r(.3,.9),al:r(.25,.65),gold:Math.random()>.5};
+}
+function drawTree(x,groundY,h,w,clumps,ph,sw,rgb,al){
+  const sway=Math.sin(T*.0004+ph)*sw;
+  ctx.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${al})`;
+  const tw=w*.07;
+  ctx.beginPath();
+  ctx.moveTo(x-tw,groundY);
+  ctx.lineTo(x+tw,groundY);
+  ctx.lineTo(x+tw*.45+sway,groundY-h*.36);
+  ctx.lineTo(x-tw*.45+sway,groundY-h*.36);
+  ctx.closePath();ctx.fill();
+  clumps.forEach(c=>{
+    const rh=c.rhf*h;
+    ctx.beginPath();
+    ctx.ellipse(x+c.cx+sway*c.sf, groundY-c.cyf*h+sway*c.sf*.4, c.rw, rh, 0, 0, Math.PI*2);
+    ctx.fill();
+  });
+}
+function drawMist(yf,al,spd){
+  const y=yf*H, hm=.06*H;
+  const ox=Math.sin(T*spd)*W*.12;
+  const g=ctx.createLinearGradient(0,y,0,y+hm);
+  g.addColorStop(0,`rgba(155,205,180,${al*1.3})`);
+  g.addColorStop(.5,`rgba(155,205,180,${al})`);
+  g.addColorStop(1,'rgba(155,205,180,0)');
+  ctx.fillStyle=g;
+  ctx.fillRect(ox-W*.1,y,W*1.2,hm);
+  ctx.fillRect(ox-W*.6,y,W*1.2,hm);
+}
+function drawFF(){
+  fireflies.forEach(ff=>{
+    const x=ff.bx+Math.sin(T*ff.fr+ff.ph)*ff.ax;
+    const y=ff.by+Math.sin(T*ff.fr2+ff.ph2)*ff.ay;
+    const pulse=(Math.sin(T*ff.fr*3.5+ff.ph)+1)/2;
+    const al=.15+pulse*.8;
+    const c=ff.gold?`201,168,76`:`135,215,155`;
+    ctx.save();
+    ctx.shadowBlur=ff.glow*(0.7+pulse*.5);
+    ctx.shadowColor=`rgba(${c},${al})`;
+    ctx.fillStyle=`rgba(${c},${al})`;
+    ctx.beginPath();
+    ctx.arc(x,y,ff.rad*(0.6+pulse*.5),0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+}
+function drawLeafShape(l){
+  ctx.save();ctx.translate(l.x,l.y);ctx.rotate(l.rot);ctx.globalAlpha=l.al;
+  ctx.fillStyle=l.gold?'#c9a84c':'#2d5035';
+  ctx.beginPath();
+  ctx.moveTo(0,-l.sz);
+  ctx.bezierCurveTo(l.sz*.7,-l.sz*.6,l.sz*.7,l.sz*.6,0,l.sz);
+  ctx.bezierCurveTo(-l.sz*.7,l.sz*.6,-l.sz*.7,-l.sz*.6,0,-l.sz);
+  ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=.5;
+  ctx.beginPath();ctx.moveTo(0,-l.sz*.8);ctx.lineTo(0,l.sz*.8);ctx.stroke();
+  ctx.globalAlpha=1;ctx.restore();
+}
+function resizeHC(){
+  W=hc.width=hc.offsetWidth;
+  H=hc.height=hc.offsetHeight;
+  initForest();
+}
+function renderForest(ts){
+  T=ts;ctx.clearRect(0,0,W,H);
+  // Sky
+  const sg=ctx.createLinearGradient(0,0,0,H);
+  sg.addColorStop(0,'#010402');
+  sg.addColorStop(.3,'#040c06');
+  sg.addColorStop(.65,'#081408');
+  sg.addColorStop(1,'#0f2214');
+  ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
+  // Moon glow
+  const mg=ctx.createRadialGradient(W*.62,H*.18,0,W*.62,H*.18,H*.38);
+  mg.addColorStop(0,'rgba(200,225,210,.055)');
+  mg.addColorStop(.5,'rgba(150,200,175,.02)');
+  mg.addColorStop(1,'transparent');
+  ctx.fillStyle=mg;ctx.fillRect(0,0,W,H);
+  // Trees by layer
+  treeData.forEach((l,li)=>{
+    const gy=l.gy*H;
+    l.trees.forEach(t=>drawTree(t.xf*W,gy,t.hf*H,t.w,t.clumps,t.ph,t.sw,l.rgb,l.al));
+    if(li<3) drawMist(l.gy+.005,.022+li*.008,.00003+li*.00002);
+  });
+  // Dense ground mist
+  drawMist(.80,.055,.000025);
+  drawMist(.86,.07,-.00002);
+  // Ground
+  const gg=ctx.createLinearGradient(0,H*.88,0,H);
+  gg.addColorStop(0,'rgba(2,6,3,0)');gg.addColorStop(.4,'rgba(1,4,2,.75)');gg.addColorStop(1,'rgba(1,3,2,1)');
+  ctx.fillStyle=gg;ctx.fillRect(0,H*.88,W,H*.12);
+  // Fireflies
+  drawFF();
+  // Falling canvas leaves
+  leaves.forEach((l,i)=>{
+    l.x+=l.vx+Math.sin(T*.0009+i)*.35;
+    l.y+=l.vy;l.rot+=l.rs;
+    if(l.y>H+20) rstLeaf(i);
+    drawLeafShape(l);
+  });
+  requestAnimationFrame(renderForest);
+}
+resizeHC();
+window.addEventListener('resize',resizeHC,{passive:true});
+requestAnimationFrame(renderForest);
+
+// ════════════════════════════
+// EXPERIENCE SECTION FIREFLIES
+// ════════════════════════════
+const ffc=document.getElementById('ffCanvas');
+const ffx=ffc.getContext('2d');
+let FW,FH,ffT=0;
+const expFFs=[];
+function resizeFF(){
+  FW=ffc.width=ffc.offsetWidth;
+  FH=ffc.height=ffc.offsetHeight;
+}
+function initExpFF(){
+  expFFs.length=0;
+  for(let i=0;i<35;i++) expFFs.push({
+    x:Math.random()*FW, y:Math.random()*FH,
+    ph:Math.random()*Math.PI*2, ph2:Math.random()*Math.PI*2,
+    fr:r(.0002,.0006), fr2:r(.0003,.0007),
+    ax:r(30,100), ay:r(20,70),
+    rad:r(.6,2),glow:r(5,14),
+    gold:Math.random()>.35
+  });
+}
+function renderExpFF(ts){
+  ffT=ts;
+  ffx.clearRect(0,0,FW,FH);
+  expFFs.forEach(ff=>{
+    const x=ff.x+Math.sin(ffT*ff.fr+ff.ph)*ff.ax;
+    const y=ff.y+Math.cos(ffT*ff.fr2+ff.ph2)*ff.ay;
+    const pulse=(Math.sin(ffT*ff.fr*4+ff.ph)+1)/2;
+    const al=.1+pulse*.75;
+    const c=ff.gold?'201,168,76':'120,210,140';
+    ffx.save();
+    ffx.shadowBlur=ff.glow*(0.6+pulse*.5);
+    ffx.shadowColor=`rgba(${c},${al})`;
+    ffx.fillStyle=`rgba(${c},${al})`;
+    ffx.beginPath();ffx.arc(x,y,ff.rad*(0.5+pulse*.6),0,Math.PI*2);ffx.fill();
+    ffx.restore();
+  });
+  requestAnimationFrame(renderExpFF);
+}
+const expSec=document.getElementById('experience');
+const expObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting&&expFFs.length===0){
+      resizeFF();initExpFF();requestAnimationFrame(renderExpFF);
+    }
+  });
+},{threshold:.1});
+expObs.observe(expSec);
+window.addEventListener('resize',()=>{if(expFFs.length>0)resizeFF()},{passive:true});
+
+// ════════════════════════════
+// NAV SCROLL
+// ════════════════════════════
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>70),{passive:true});
+
+// ════════════════════════════
+// MOBILE MENU
+// ════════════════════════════
+const ham=document.getElementById('ham'),mob=document.getElementById('mob'),mc=document.getElementById('mclose');
+ham.addEventListener('click',()=>mob.classList.add('open'));
+mc.addEventListener('click',()=>mob.classList.remove('open'));
+document.querySelectorAll('.ml,[href^="tel"]').forEach(a=>a.addEventListener('click',()=>mob.classList.remove('open')));
+
+// ════════════════════════════
+// SCROLL REVEAL
+// ════════════════════════════
+const rvObs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('go');rvObs.unobserve(e.target);}}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>rvObs.observe(el));
+
+// ════════════════════════════
+// COUNTER ANIMATION
+// ════════════════════════════
+function countUp(el){
+  const target=parseFloat(el.dataset.count);
+  const dec=parseInt(el.dataset.dec||0);
+  const pre=el.dataset.pre||'';
+  const suf=el.dataset.suf||'';
+  const dur=1800,start=performance.now();
+  (function tick(now){
+    const p=Math.min((now-start)/dur,1);
+    const ease=1-Math.pow(1-p,3);
+    const val=ease*target;
+    el.textContent=pre+(dec?val.toFixed(dec):Math.floor(val).toLocaleString())+suf;
+    if(p<1) requestAnimationFrame(tick);
+    else el.textContent=pre+(dec?target.toFixed(dec):target.toLocaleString())+suf;
+  })(start);
+}
+const cntObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){countUp(e.target);cntObs.unobserve(e.target);}});
+},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>cntObs.observe(el));
+</script>
+</body>
+</html>
